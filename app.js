@@ -768,15 +768,15 @@ function ayudaView() {
     card(`<h2>Mientras llega la ayuda</h2><div class="list">${item('🌬️', 'Respirar ahora', 'Exhalar largo calma el cuerpo', 'ex:resp:relajar')}${item('💧', 'Bajar una emoción muy intensa', 'Agua fría y movimiento', 'ex:frio')}${item('🖐️', 'Anclaje 5-4-3-2-1', 'Vuelve al presente', 'ex:ancla')}</div>`) + proCard();
 }
 const FONDOS = [
-  { id: 'oceano', t: 'Océano', sw: 'linear-gradient(180deg,#fff8f2,#ffe4dd)' },
-  { id: 'amanecer', t: 'Amanecer', sw: 'linear-gradient(180deg,#fff0e2,#fbdcef)' },
-  { id: 'lavanda', t: 'Lavanda', sw: 'linear-gradient(180deg,#f7f1fd,#e4d6f3)' },
-  { id: 'menta', t: 'Menta', sw: 'linear-gradient(180deg,#f1fbf7,#cfeee6)' },
-  { id: 'arena', t: 'Arena', sw: 'linear-gradient(180deg,#fdf7ec,#f6ead5)' },
-  { id: 'cascada', t: 'Cascada', sw: 'linear-gradient(160deg,#9bdece,#e7f3ef)' },
-  { id: 'playa', t: 'Playa', sw: 'linear-gradient(160deg,#7bced6,#eff2e7)' },
-  { id: 'estrellas', t: 'Estrellas', sw: 'linear-gradient(160deg,#1e8296,#0a1c2a)' },
-  { id: 'otono', t: 'Otoño', sw: 'linear-gradient(160deg,#ce744a,#241a22)' }
+  { id: 'oceano', t: 'Océano', sw: 'linear-gradient(165deg,#0a566c,#14889a 40%,#5dbdb4 62%,#f3a98c 85%,#f8bccb)' },
+  { id: 'amanecer', t: 'Amanecer', sw: 'linear-gradient(165deg,#5c2f52,#b1486a 50%,#e9806c)' },
+  { id: 'lavanda', t: 'Lavanda', sw: 'linear-gradient(165deg,#352a5e,#634a8f 55%,#8a5fb0)' },
+  { id: 'menta', t: 'Menta', sw: 'linear-gradient(165deg,#0a3b33,#13937c 58%,#2fbf9e)' },
+  { id: 'arena', t: 'Arena', sw: 'linear-gradient(165deg,#5e4a20,#a37f33 58%,#d8b36a)' },
+  { id: 'cascada', t: 'Cascada', sw: 'linear-gradient(165deg,#0a464e,#1f8f99 58%,#5ec1c0)' },
+  { id: 'playa', t: 'Playa', sw: 'linear-gradient(165deg,#0a566c,#1f96a0 48%,#dcc08e)' },
+  { id: 'estrellas', t: 'Estrellas', sw: 'linear-gradient(165deg,#0b1f2f,#132a4a 58%,#273f80)' },
+  { id: 'otono', t: 'Otoño', sw: 'linear-gradient(165deg,#271c2c,#7a3f5f 50%,#ce744a)' }
 ];
 function fondosCard() {
   const cur = S.fondo || 'playa';
