@@ -13,8 +13,8 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const rnd = n => Math.floor(Math.random() * n);
 
-const DEF = { ok: false, name: '', bday: '', profile: 'a', therapy: false, city: '', muni: '', moods: [], habits: [{ id: 1, name: 'Tomar agua' }, { id: 2, name: 'Moverme 10 minutos' }, { id: 3, name: 'Dormir a mi hora' }],
-  hlog: {}, plan: null, journal: [], contacts: [], safety: { signs: '', helps: '' }, rem: { on: false, h: 20, m: 0 }, best: {}, big: false, petals: true, fondo: 'playa', fsize: 0, easy: false, contrast: false,
+const DEF = { ok: false, name: '', bday: '', profile: 'a', therapy: false, city: '', moods: [], habits: [{ id: 1, name: 'Tomar agua' }, { id: 2, name: 'Moverme 10 minutos' }, { id: 3, name: 'Dormir a mi hora' }],
+  hlog: {}, plan: null, journal: [], contacts: [], safety: { signs: '', helps: '' }, rem: { on: false, h: 20, m: 0 }, best: {}, big: false, petals: true, fondo: 'playa', fsize: 0, easy: false, contrast: false, tema: 'claro',
   sess: { next: '', topics: [], tasks: [] }, checks: [], goals: [], daily: {}, acts: [], sleep: [], mirror: { say: [], rem: [] }, hope: { reasons: [], live: [], msg: '' }, frases: { on: false, h: 3, mine: false }, clients: [], quick: null, guided: false };
 let S = loadState();
 let U = { tab: 'hoy', view: null };
@@ -29,7 +29,19 @@ function loadState() {
 function save() { const j = JSON.stringify(S); try { if (NB) NB.save(j); else localStorage.setItem('amire', j); } catch (e) { } }
 function later(f, ms) { const id = setTimeout(f, ms); T.push(id); return id; }
 function stopTimers() { T.forEach(id => { clearTimeout(id); clearInterval(id); }); T = []; }
-function go(tab, view) { stopTimers(); closeModal(); U = { tab, view: view || null }; render(); window.scrollTo(0, 0); }
+let PRACTAB = 'respirar', ASISTAB = 'temas';
+const SCROLLMEM = {};
+const uKey = u => u.tab + (u.view ? ':' + u.view.k + (u.view.id != null ? ':' + u.view.id : '') : '');
+function go(tab, view) {
+  stopTimers(); closeModal();
+  const prev = U;
+  SCROLLMEM[uKey(prev)] = window.scrollY;
+  U = { tab, view: view || null };
+  render();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const mn = $('#app main'); if (mn) mn.style.animation = 'viewin .22s ease'; }
+  const returning = !view && prev.view && prev.tab === tab && SCROLLMEM[uKey(U)] != null;
+  window.scrollTo(0, returning ? SCROLLMEM[uKey(U)] : 0);
+}
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 function openModal(html) { const m = $('#modal'); m.innerHTML = '<div class="sheet">' + html + '</div>'; m.hidden = false; }
 function closeModal() { const m = $('#modal'); if (m.hidden) return false; stopTimers(); if (MED) { MED.done = true; MED = null; if (NB && NB.stopSpeak) NB.stopSpeak(); } m.hidden = true; m.innerHTML = ''; return true; }
@@ -42,7 +54,7 @@ window.amireLock = () => { if (NB && NB.hasPin()) { closeModal(); soundStop(); L
 
 const btn = (label, a, cls) => `<button class="btn ${cls || ''}" data-a="${esc(a)}">${label}</button>`;
 const card = html => `<section class="card">${html}</section>`;
-const hero = (t, sub, gear) => `<header class="hero"><div class="hbtns">${gear ? '<button data-a="settings" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="9" cy="8" r="2.3"/><circle cx="15" cy="16" r="2.3"/></svg></button>' : ''}<button data-a="search" aria-label="Buscar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="sos" data-a="sos" aria-label="Ayuda urgente">SOS</button></div><h1>${t}</h1><p>${sub}</p></header>`;
+const hero = (t, sub, gear) => `<header class="hero"><div class="hbtns"><button data-a="tema" aria-label="Cambiar entre tema claro y oscuro"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.3 6.3 0 0 0 10.5 10.5z"/></svg></button>${gear ? '<button data-a="settings" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="9" cy="8" r="2.3"/><circle cx="15" cy="16" r="2.3"/></svg></button>' : ''}<button data-a="search" aria-label="Buscar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="sos" data-a="sos" aria-label="Ayuda urgente">SOS</button></div><h1>${t}</h1><p>${sub}</p></header>`;
 const back = t => `<div class="back"><button data-a="back" aria-label="Volver">←</button><strong>${esc(t)}</strong></div>`;
 const item = (ic, t, sub, a, extra) => `<button class="item ${extra || ''}" data-a="${esc(a)}"><span class="ic">${ic}</span><span class="tx">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
 const ICN = {
@@ -417,9 +429,6 @@ function catalog() {
       ['contactos', 'contactos', 'Mis contactos', S.contacts.length ? S.contacts.length + ' de confianza' : 'Familia y apoyo', 'contactos'],
       (S.therapy ? ['sesiones', 'cita', 'Mis sesiones', S.sess.topics.filter(x => !x.done).length + ' tema(s)', 'sess'] : ['pro', 'cruz', 'Buscar profesional', 'Cómo encontrar uno', 'pro']),
       ['sos', 'cruz', 'Ayuda urgente', 'Líneas y contactos', 'sos'],
-      ['ayudar', 'ami', 'Ayudar a alguien', 'Señales y cómo ayudar', 'ayudar'],
-      ['muni', 'cruz', 'Líneas de mi municipio', DEP_NAME, 'region'],
-      ['ruta', 'brujula', '¿A dónde voy?', 'Ruta para pedir ayuda', 'ruta'],
       ['esperanza', 'ancla', 'Mi caja de esperanza', hopeHas() ? 'Tus razones para seguir' : 'Prepárala para días difíciles', 'esperanza'],
       ['resumen', 'cita', 'Resumen para mi psicólogo', 'Últimos 30 días', 'share']
     ]],
@@ -431,7 +440,7 @@ function catalog() {
   ];
 }
 function qmap() { const m = {}; catalog().forEach(c => c[1].forEach(it => m[it[0]] = it)); return m; }
-const DEFQUICK = ['resp', 'practicar', 'ayudar', 'asis', 'contactos', 'diario'];
+const DEFQUICK = ['asis', 'diario', 'resp', 'contactos', 'guia'];
 function quickKeys() { const m = qmap(); return (S.quick && S.quick.length ? S.quick : DEFQUICK).filter(k => m[k]); }
 function greet() {
   const h = new Date().getHours();
@@ -447,6 +456,30 @@ function easyHome() {
     `<div class="row">${btn('🔍 Buscar algo', 'search', 'primary block')}</div>` +
     `<div class="row">${btn('Ver todo (modo completo)', 'easyoff', 'soft')}${btn('🧭 Repasar la guía', 'tour', 'soft')}</div>`;
 }
+function companionLine() {
+  const hr = new Date().getHours(), st = streak(), nm = S.name ? ', ' + esc(S.name) : '';
+  const base = hr < 12 ? ['Un nuevo día, a tu ritmo' + nm + '.', 'Empieza suave: un paso basta hoy.', 'Buen momento para un respiro' + nm + '.']
+    : hr < 19 ? ['¿Cómo va tu día' + nm + '? Aquí estoy.', 'Una pausa también es avanzar.', 'Sea como sea la tarde, no estás solo/a.']
+      : ['Gracias por hoy' + nm + '. Descansa cuando puedas.', 'La noche también pasa; cuídate.', 'Cierra el día con algo amable para ti.'];
+  if (st >= 3) base.push('Llevas ' + st + ' días cuidándote 🌱');
+  return base[(new Date().getDate() + hr) % base.length];
+}
+// Amire reacciona a cómo estás: ofrece algo concreto en días difíciles, no un muro de opciones.
+function reactiveCard() {
+  const today = day(), tm = S.moods.filter(x => x.d === today);
+  const low = tm.length && tm[tm.length - 1].m <= 2;
+  if (hardStretch())
+    return card(`<h2>💗 Han sido días difíciles</h2><p class="small">Llevas varios días cuesta arriba. No tienes que resolverlo solo/a: elige una cosa pequeña, o habla con alguien.</p><div class="list">${item('🌬️', 'Respirar 2 minutos', 'Baja la activación del cuerpo', 'ex:resp:relajar')}${item('🧑‍⚕️', 'Buscar un profesional', 'Un paso de cuidado', 'pro')}</div>`);
+  if (low)
+    return card(`<h2>Siento que hoy pesa</h2><p class="small">Gracias por registrarlo. Elige una sola cosa pequeña para este momento.</p><div class="list">${item('🖐️', 'Anclaje 5-4-3-2-1', 'Volver al aquí y ahora', 'ex:ancla')}${item('✍️', 'Escribir un momento', 'Soltar lo que cargas', 'ex:escribir')}</div>`);
+  return '';
+}
+// Continuidad: retomar el último ejercicio (exploreIndex en iOS devuelve arrays [icono,título,sub,acción,kw]).
+function lastCard() {
+  if (!S.last) return '';
+  const o = exploreIndex().find(x => x[3] === S.last); if (!o) return '';
+  return `<button class="item" data-a="${esc(o[3])}" style="margin:0 0 14px"><span class="ic">${o[0]}</span><span class="tx">Retomar<small>${esc(o[1])}</small></span></button>`;
+}
 function hoyPage() {
   if (S.easy) return easyHome();
   const today = day(), tm = S.moods.filter(x => x.d === today), st = streak();
@@ -454,9 +487,8 @@ function hoyPage() {
   let h = hero(greet(), fecha.charAt(0).toUpperCase() + fecha.slice(1), true);
   if (window.__amireUpd) h += card(`<h2>⬆️ Nueva versión disponible</h2><p>Hay una versión más reciente de Amire${window.__amireUpd.versionName ? ' (' + esc(window.__amireUpd.versionName) + ')' : ''}.${window.__amireUpd.notas ? ' ' + esc(window.__amireUpd.notas) : ''}</p><div class="row">${btn('Actualizar ahora', 'doupd', 'primary')}${btn('Ahora no', 'updlater', 'soft')}</div>`);
   h += backupNudge();
-  h += festCards() + `<p class="quote">${esc(phraseNow())}</p>`;
-  h += `<div class="row" style="margin:-2px 0 4px">${btn('🧭 Repasar la guía de la app', 'tour', 'soft')}</div>`;
-  if (hardStretch()) h += `<div class="alert small">Llevas varios días difíciles. Hablar con un profesional o con alguien de confianza puede ayudar.<div class="row">${btn('Buscar un profesional', 'pro', 'soft')}</div></div>`;
+  h += festCards() + `<p class="quote">${esc(companionLine())}</p>`;
+  h += reactiveCard();
   h += card(`<h2>¿Cómo te sientes ahora?</h2><div class="faces">${[1, 2, 3, 4, 5].map(i => `<button class="face" data-a="mood:${i}" style="--c:${MOODS[i].c}"><span>${MOODS[i].e}</span><small>${MOODS[i].n}</small></button>`).join('')}</div>
     <p class="small muted">${tm.length ? `Hoy llevas ${tm.length} registro(s). ` : 'Un toque basta; escribir es opcional. '}${st ? `Racha: ${st} día(s) 🔥` : ''}</p>`);
   h += cheerCard(st, tm.length) + dailyCard();
@@ -467,12 +499,11 @@ function hoyPage() {
       <p>${ok ? '✅ ' : ''}${esc(d[0])}</p><div class="row">${d[1] ? btn('Abrir', d[1], 'soft') : ''}${ok ? '' : btn('Hecho ✓', 'plandone', 'primary')}</div>
       ${pi.n === pi.p.n && ok ? `<p class="small">🎉 Terminaste este camino.</p><div class="row">${btn('Elegir otro', 'tab:apr', 'soft')}</div>` : ''}`);
   }
+  h += lastCard();
   const m = qmap(), qk = quickKeys();
   h += `<h2 class="sec">Accesos rápidos</h2><div class="grid2 tiles">` +
     qk.map(k => { const it = m[k]; return tile(it[1], it[2], it[3], it[4]); }).join('') + `</div>`;
-  h += `<div class="row">${btn('📂 Todo Amire · ver y buscar', 'search', 'primary block')}</div>`;
-  h += `<div class="row">${btn('✏️ Elegir accesos', 'personalizar', 'soft')}</div>`;
-  h += `<div class="row">${btn('🫶 Modo fácil · pantalla sencilla', 'easy', 'soft block')}</div>`;
+  h += `<p class="center" style="margin:2px 0 4px">${btn('✏️ Elegir accesos', 'personalizar', 'soft')}</p>`;
   return h;
 }
 
@@ -561,13 +592,25 @@ function evoPage() {
 function asisPage() {
   const mine = TOPICS.filter(t => t.w.indexOf(S.profile) >= 0), others = TOPICS.filter(t => t.w.indexOf(S.profile) < 0);
   const tile = t => `<button class="tile" data-a="topic:${t.id}"><span>${t.e}</span><b>${esc(t.t)}</b></button>`;
-  let res = '';
-  if (Q.res) res = Q.res.length ? card(`<h2>Esto puede ayudarte</h2><div class="list">${Q.res.map(id => { const t = TOPICS.find(x => x.id === id); return item(t.e, t.t, t.i, 'topic:' + id); }).join('')}</div>`)
-    : card(`<p>No encontré un tema exacto para eso. Mira la lista de abajo o habla con un profesional: él sí puede entender tu caso completo.</p><div class="row">${btn('Buscar un profesional', 'pro', 'soft')}</div>`);
-  return hero('Apoyo', S.profile === 'f' ? 'Pasos concretos para acompañar a tu hijo/a.' : 'Pasos concretos para lo que te pasa.') +
-    card(`<h2>Cuéntame en pocas palabras</h2><textarea id="ask" maxlength="300" placeholder="${S.profile === 'f' ? 'Ej.: mi hija no quiere ir al colegio' : 'Ej.: no puedo dormir, me siento muy nervioso'}">${esc(Q.text)}</textarea><p class="small muted">Sin inteligencia artificial: Amire busca palabras clave aquí, en tu teléfono. Nada se envía.</p><div class="row">${btn('Buscar ayuda', 'ask', 'primary')}</div>`) +
-    res + `<div class="grid2">${btn('🌊 Estoy en crisis', 'topic:crisis', 'danger')}${btn('🛡️ Violencia', 'vio', 'soft')}</div><div class="grid2" style="margin-top:10px">${btn('💛 Caja de esperanza', 'esperanza', 'soft')}${btn('💗 Mis contactos', 'contactos', 'soft')}</div><div class="grid2" style="margin-top:10px">${btn('🤝 Ayudar a alguien', 'ayudar', 'soft')}${btn('📍 Líneas de mi municipio', 'region', 'soft')}</div><div class="row" style="margin-top:10px">${btn('🧭 ¿Qué hago y a dónde voy?', 'ruta', 'soft block')}</div><div style="height:14px"></div>` + card(`<h2>${PROFILES[S.profile][0]} Temas ${S.profile === 'f' ? 'para familias' : S.profile === 't' ? 'para ti' : 'frecuentes'}</h2><div class="grid2">${mine.map(tile).join('')}</div>`) + proCard() +
-    card(`<h2>Más temas</h2><div class="grid2">${others.map(tile).join('')}</div>`);
+  const tab = ASISTAB;
+  let h = hero('Apoyo', S.profile === 'f' ? 'Pasos concretos para acompañar a tu hijo/a.' : 'Pasos concretos para lo que te pasa.') +
+    subtabs([['temas', 'Temas'], ['urgente', 'Urgente'], ['contactos', 'Contactos'], ['cerca', 'Cerca']], tab, 'atab');
+  if (tab === 'temas') {
+    let res = '';
+    if (Q.res) res = Q.res.length ? card(`<h2>Esto puede ayudarte</h2><div class="list">${Q.res.map(id => { const t = TOPICS.find(x => x.id === id); return item(t.e, t.t, t.i, 'topic:' + id); }).join('')}</div>`)
+      : card(`<p>No encontré un tema exacto para eso. Mira la lista de abajo o habla con un profesional: él sí puede entender tu caso completo.</p><div class="row">${btn('Buscar un profesional', 'pro', 'soft')}</div>`);
+    h += card(`<h2>Cuéntame en pocas palabras</h2><textarea id="ask" maxlength="300" placeholder="${S.profile === 'f' ? 'Ej.: mi hija no quiere ir al colegio' : 'Ej.: no puedo dormir, me siento muy nervioso'}">${esc(Q.text)}</textarea><p class="small muted">Sin inteligencia artificial: Amire busca palabras clave aquí, en tu teléfono. Nada se envía.</p><div class="row">${btn('Buscar ayuda', 'ask', 'primary')}</div>`) +
+      res + card(`<h2>${PROFILES[S.profile][0]} Temas ${S.profile === 'f' ? 'para familias' : S.profile === 't' ? 'para ti' : 'frecuentes'}</h2><div class="grid2">${mine.map(tile).join('')}</div>`) + proCard() +
+      card(`<h2>Más temas</h2><div class="grid2">${others.map(tile).join('')}</div>`);
+  } else if (tab === 'urgente') {
+    h += `<div class="alert small"><strong>Si hay peligro ahora, no esperes.</strong><div class="row">${btn('🆘 Líneas de ayuda', 'sos', 'danger block')}</div></div>` +
+      card(`<h2>Ahora mismo</h2><div class="list">${item('🌊', 'Estoy en crisis', 'Quédate; este momento puede pasar', 'topic:crisis')}${item('🛡️', 'Violencia', 'Si alguien te hace daño', 'vio')}${item('💛', 'Mi caja de esperanza', hopeHas() ? 'Tus razones para seguir' : 'Prepárala para días difíciles', 'esperanza')}</div>`);
+  } else if (tab === 'contactos') {
+    h += card(`<h2>Personas que te sostienen</h2><div class="list">${item('💗', 'Mis contactos', S.contacts.length ? S.contacts.length + ' de confianza' : 'Familia y apoyo', 'contactos')}${item('🛡️', 'Si alguien cercano sufre violencia', 'Señales y cómo acompañar', 'vio')}</div>`);
+  } else {
+    h += card(`<h2>Cerca de mí</h2><div class="list">${item('🧑‍⚕️', 'Buscar un profesional', 'Cómo encontrar uno cerca', 'pro')}${item('🆘', 'Líneas de ayuda', 'Teléfonos gratuitos', 'sos')}</div>`);
+  }
+  return h;
 }
 function topicView(id) {
   const t = TOPICS.find(x => x.id === id);
@@ -582,7 +625,6 @@ function proView() {
   const q = [[kid ? 'Psicólogo infantil y adolescente' : 'Psicólogo', kid ? 'psicólogo infantil y adolescente' : 'psicólogo'], ['Psiquiatra', kid ? 'psiquiatra infantil y adolescente' : 'psiquiatra'], ['Atención gratuita o de bajo costo', 'consultorio psicológico universitario atención gratuita o bajo costo'], ['Centros de salud mental', 'centro de salud mental']];
   return back('Buscar un profesional') +
     card(`<p>Pedir ayuda profesional es un acto de cuidado, no de debilidad. Un psicólogo te escucha, evalúa tu caso y arma contigo un plan; eso ninguna aplicación puede hacerlo.</p><h3>Caminos para conseguir atención</h3><ol class="steps" style="margin-top:10px"><li><strong>Por tu EPS</strong><br>Pide cita de medicina general (o pediatría) y solicita remisión a psicología. Está incluida en el plan de salud.</li><li><strong>Colegio o universidad</strong><br>Orientación escolar y bienestar universitario atienden y remiten sin costo.</li><li><strong>Consultorios universitarios</strong><br>Muchas facultades de psicología atienden gratis o a bajo costo.</li><li><strong>Consulta particular</strong><br>Verifica que tenga tarjeta profesional de psicólogo y pregunta por su experiencia en tu tema.</li></ol>`) +
-    card(`<h2>📍 Líneas y lugares en ${esc(DEP_NAME)}</h2><p class="small muted">Elige tu municipio y mira el hospital, las líneas del departamento y dónde pedir cita.</p><div class="row">${btn('Rutas y líneas de mi municipio', 'region', 'primary')}</div>`) +
     card(`<h2>Buscar cerca de mí</h2><input type="text" id="city" maxlength="40" placeholder="Tu ciudad o barrio (opcional)" value="${esc(S.city)}"><p class="small muted">Se abre el navegador con la búsqueda. La ciudad solo se usa para armar esa búsqueda.</p><div class="list" style="margin-top:8px">${q.map(x => item('🔎', x[0], 'Buscar en la web', 'near:' + x[1])).join('')}${item('🔎', 'Cómo pedir cita de psicología por la EPS', 'Buscar en la web', 'web:cómo pedir cita de psicología por la EPS')}${item('🔎', 'Verificar la tarjeta profesional de un psicólogo', 'Buscar en la web', 'web:verificar tarjeta profesional psicólogo Colpsic')}</div>`) +
     card(`<h2>Para la primera cita</h2><ul class="small"><li>Lleva tu resumen de Amire (pestaña Evolución) y lo que quieres contar.</li><li>Pregunta: ¿cómo trabajas?, ¿cada cuánto son las sesiones?, ¿cómo sabremos que voy mejorando?</li><li>Es normal no sentir conexión con el primer profesional; puedes cambiar.</li><li>Lo que cuentas es confidencial.</li></ul><div class="row">${btn(S.therapy ? 'Abrir mis sesiones' : 'Ya tengo psicólogo: activar Sesiones', S.therapy ? 'sess' : 'therapyon', 'soft')}</div>`) +
     `<div class="alert small">¿Es urgente? No esperes la cita.<div class="row">${btn('Ver líneas de ayuda', 'sos', 'danger')}</div></div>`;
@@ -603,17 +645,27 @@ function formView(id) {
   return back(f.t) + card(`<p>${esc(f.d)}</p>${f.f.map((x, i) => `<h3>${esc(x[0])}</h3><textarea id="ff${i}" maxlength="600" style="min-height:70px" placeholder="${esc(x[1])}"></textarea>`).join('')}<p class="small muted">Se guarda en tu diario privado.</p><div class="row">${btn('Guardar', 'formsave:' + id, 'primary block')}</div>`);
 }
 
+// Fila de sub-pestañas reutilizable (Practicar y Apoyo).
+const subtabs = (list, cur, act) => `<div class="subtabs">${list.map(t => `<button class="chip ${cur === t[0] ? 'on' : ''}" data-a="${act}:${t[0]}">${t[1]}</button>`).join('')}</div>`;
 function pracPage() {
   const g = (id, e, n, d, suf) => `<button class="tile" data-a="game:${id}"><span>${e}</span><b>${n}</b><div class="small muted">${d}${S.best[id] ? ' · ' + S.best[id] + (suf || '') : ''}</div></button>`;
-  return hero('Practicar', 'Calma para el cuerpo y ejercicio para la mente.') +
-    card(`<h2>${hic('headphones')}Sonido ambiente</h2>${soundPicker()}`) +
-    card(`<h2>Respiración guiada</h2><div class="list">${Object.keys(BREATH).map(k => item('🌬️', BREATH[k].n, BREATH[k].d, 'ex:resp:' + k)).join('')}</div>`) +
-    card(`<h2>Calmar una emoción</h2><div class="list">${item('🖐️', 'Anclaje 5-4-3-2-1', 'Vuelve al presente con tus sentidos', 'ex:ancla')}${item('💧', 'Bajar una emoción muy intensa', 'Agua fría, movimiento y exhalar largo', 'ex:frio')}${item('✋', 'Técnica STOP', 'Parar antes de reaccionar', 'ex:stop')}${item('💆', 'Relajación muscular', 'Tensar y soltar, de manos a pies', 'ex:pmr')}${item('💗', 'Pausa de autocompasión', 'Tratarte como a alguien que quieres', 'ex:autocomp')}${item('🏖️', 'Lugar seguro: la orilla', 'Visualización de 4 minutos', 'ex:script:mar')}${item('🧘', 'Atención plena · 3 minutos', 'Pausa guiada por texto', 'ex:mind:3')}${item('🧘', 'Atención plena · 5 minutos', 'Un poco más de calma', 'ex:mind:5')}</div>`) +
-    card(`<h2>Meditaciones guiadas</h2><div class="list">${item('🧘‍♀️', 'Escaneo corporal', 'Recorre tu cuerpo · 8 min', 'ex:script:cuerpo:8')}${item('💗', 'Bondad amorosa', 'Buenos deseos · 6 min', 'ex:script:bondad:6')}${item('🏔️', 'La montaña', 'Estable ante el clima interno · 5 min', 'ex:script:montana:5')}${item('🎧', 'Meditación con sonidos', 'Escucha y suelta · 5 min', 'ex:script:sonidos:5')}</div>`) +
-    card(`<h2>Entender lo que siento y pienso</h2><div class="list">${item('🔍', 'Revisar un pensamiento', 'Mirarlo con distancia', 'form:pens')}${item('🌧️', 'Origen de mis emociones', 'De dónde viene lo que sientes', 'form:nubes')}${item('🗺️', 'Mapa de emociones', 'Qué te dice cada emoción', 'emomapa')}${item('📦', 'Caja de preocupaciones', 'Decidir qué hacer con ella', 'form:preo')}${item('🌸', 'Tres cosas buenas de hoy', 'Entrenar la mirada', 'form:grat')}${item('✍️', 'Mi diario', 'Escritura libre o guiada', 'ex:escribir')}</div>`) +
-    card(`<h2>Tu espacio y tu foco</h2><div class="list">${item('🏠', 'Mi lugar seguro', 'Prepara un rincón de calma', 'refugio')}${item('🌀', 'Hiperfoco', 'Reconócelo y aprende a parar', 'hiperfoco')}</div>`) +
-    card(`<h2>Mente en forma</h2><p class="small muted">Juegos cortos de memoria y atención. Son práctica, no una evaluación ni un tratamiento.</p><h3>Memoria</h3><div class="grid2">${g('parejas', '🃏', 'Parejas', 'Memoria visual', ' intentos')}${g('secuencia', '🎹', 'Secuencia', 'Memoria de trabajo', ' niveles')}${g('digitos', '🔢', 'Números', 'Retener cifras', ' cifras')}${g('palabras', '📝', 'Lista de palabras', 'Memoria verbal', ' pts')}${g('posiciones', '🟦', '¿Dónde estaban?', 'Memoria espacial', ' casillas')}</div>
+  const tab = PRACTAB;
+  let h = hero('Practicar', 'Calma para el cuerpo y ejercicio para la mente.') +
+    subtabs([['respirar', 'Respirar'], ['calmar', 'Calmar'], ['meditar', 'Meditar'], ['entender', 'Entender'], ['jugar', 'Jugar']], tab, 'ptab');
+  if (tab === 'respirar')
+    h += card(`<h2>${hic('headphones')}Sonido ambiente</h2>${soundPicker()}`) +
+      card(`<h2>Respiración guiada</h2><div class="list">${Object.keys(BREATH).map(k => item('🌬️', BREATH[k].n, BREATH[k].d, 'ex:resp:' + k)).join('')}</div>`);
+  else if (tab === 'calmar')
+    h += card(`<h2>Calmar una emoción</h2><div class="list">${item('🖐️', 'Anclaje 5-4-3-2-1', 'Vuelve al presente con tus sentidos', 'ex:ancla')}${item('💧', 'Bajar una emoción muy intensa', 'Agua fría, movimiento y exhalar largo', 'ex:frio')}${item('✋', 'Técnica STOP', 'Parar antes de reaccionar', 'ex:stop')}${item('💆', 'Relajación muscular', 'Tensar y soltar, de manos a pies', 'ex:pmr')}${item('💗', 'Pausa de autocompasión', 'Tratarte como a alguien que quieres', 'ex:autocomp')}${item('🏖️', 'Lugar seguro: la orilla', 'Visualización de 4 minutos', 'ex:script:mar')}${item('🧘', 'Atención plena · 3 minutos', 'Pausa guiada por texto', 'ex:mind:3')}${item('🧘', 'Atención plena · 5 minutos', 'Un poco más de calma', 'ex:mind:5')}</div>`);
+  else if (tab === 'meditar')
+    h += card(`<h2>Meditaciones guiadas</h2><div class="list">${item('🧘‍♀️', 'Escaneo corporal', 'Recorre tu cuerpo · 8 min', 'ex:script:cuerpo:8')}${item('💗', 'Bondad amorosa', 'Buenos deseos · 6 min', 'ex:script:bondad:6')}${item('🏔️', 'La montaña', 'Estable ante el clima interno · 5 min', 'ex:script:montana:5')}${item('🎧', 'Meditación con sonidos', 'Escucha y suelta · 5 min', 'ex:script:sonidos:5')}</div>`);
+  else if (tab === 'entender')
+    h += card(`<h2>Entender lo que siento y pienso</h2><div class="list">${item('🔍', 'Revisar un pensamiento', 'Mirarlo con distancia', 'form:pens')}${item('🌧️', 'Origen de mis emociones', 'De dónde viene lo que sientes', 'form:nubes')}${item('🗺️', 'Mapa de emociones', 'Qué te dice cada emoción', 'emomapa')}${item('📦', 'Caja de preocupaciones', 'Decidir qué hacer con ella', 'form:preo')}${item('🌸', 'Tres cosas buenas de hoy', 'Entrenar la mirada', 'form:grat')}${item('✍️', 'Mi diario', 'Escritura libre o guiada', 'ex:escribir')}</div>`) +
+      card(`<h2>Tu espacio y tu foco</h2><div class="list">${item('🏠', 'Mi lugar seguro', 'Prepara un rincón de calma', 'refugio')}${item('🌀', 'Hiperfoco', 'Reconócelo y aprende a parar', 'hiperfoco')}</div>`);
+  else
+    h += card(`<h2>Mente en forma</h2><p class="small muted">Juegos cortos de memoria y atención. Son práctica, no una evaluación ni un tratamiento.</p><h3>Memoria</h3><div class="grid2">${g('parejas', '🃏', 'Parejas', 'Memoria visual', ' intentos')}${g('secuencia', '🎹', 'Secuencia', 'Memoria de trabajo', ' niveles')}${g('digitos', '🔢', 'Números', 'Retener cifras', ' cifras')}${g('palabras', '📝', 'Lista de palabras', 'Memoria verbal', ' pts')}${g('posiciones', '🟦', '¿Dónde estaban?', 'Memoria espacial', ' casillas')}</div>
       <h3>Atención y concentración</h3><div class="grid2">${g('colores', '🎨', 'Colores', 'Atención y freno', ' pts')}${g('intruso', '🔎', 'El intruso', 'Atención visual', ' pts')}${g('cuentas', '➕', 'Cuentas', 'Agilidad mental', ' pts')}${g('schulte', '🎯', 'Buscar en orden', 'Concentración', ' s')}${g('conteo', '👀', '¿Cuántos había?', 'Atención rápida', ' aciertos')}</div><div class="row">${btn('Consejos para memoria y atención', 'read:memoria', 'soft')}</div>`);
+  return h;
 }
 
 function diarioView() {
@@ -626,7 +678,7 @@ function diarioView() {
 function aprPage() {
   const pi = planInfo();
   return hero('Aprender', 'Guías, planes y lecturas basadas en evidencia.') +
-    card(`<h2>${hic('book')}Biblioteca oficial</h2><p class="small muted">Guías de la OMS, NIMH, APA y UNICEF, libros de psicólogos y charlas de especialistas.</p><div class="row">${btn('Abrir la biblioteca', 'bib', 'primary')}${btn('🎯 Mis metas', 'metas', 'soft')}</div><div class="row">${btn('📚 Fuentes y referencias', 'fuentes', 'soft')}${btn('⚖️ Aviso legal y datos', 'legal', 'soft')}</div>`) +
+    card(`<h2>${hic('book')}Biblioteca oficial</h2><p class="small muted">Guías de la OMS, NIMH, APA y UNICEF, libros de psicólogos y charlas de especialistas.</p><div class="row">${btn('Abrir la biblioteca', 'bib', 'primary')}${btn('🎯 Mis metas', 'metas', 'soft')}</div>`) +
     card(`<h2>Guías paso a paso</h2><div class="grid2">${GUIDES.map(g => `<button class="tile" data-a="guide:${g.id}"><span>${g.e}</span><b>${esc(g.t)}</b></button>`).join('')}</div>`) +
     card(`<h2>Planes de bienestar</h2><div class="list">${PLANS.map(p => item('🧭', p.n + ' días · ' + p.t, (pi && pi.p.id === p.id ? 'En curso · ' : '') + p.g, 'plan:' + p.id)).join('')}</div>`) +
     card(`<h2>Lecturas</h2><div class="list">${READS.map(r => item('📖', r.t, r.m + ' min · ' + r.src, 'read:' + r.id)).join('')}</div>`);
@@ -703,71 +755,12 @@ function aboutView() {
     card('<h2>El nombre</h2><p>«Amire» nace de <strong>amar</strong> y <strong>mirar</strong>: aprender a mirarte con cariño, sin juzgarte. También suena a «mírame», un recordatorio de prestarte atención a ti, no solo a los demás.</p>') +
     card('<h2>Nuestra meta</h2><p>Amire nació para que nadie cargue solo. Su meta no es reemplazar a un psicólogo, sino acompañarte en el día a día y, sobre todo, ayudarte a dar el paso de buscar ayuda profesional cuando la necesites.</p><p class="small muted">Toda persona merece sentirse mejor.</p>') +
     card('<h2>Lo que Amire es y no es</h2><ul class="small"><li>Es un espacio privado para registrar cómo estás, calmarte y entenderte.</li><li><strong>No</strong> es terapia, <strong>no</strong> diagnostica y <strong>no</strong> atiende emergencias.</li><li>No usa inteligencia artificial. Tus datos no salen del teléfono: Amire solo usa internet para descargar sus propias actualizaciones, nunca para enviar lo que escribes.</li></ul>') +
-    card('<h2>Créditos</h2><p>Desarrollado por <strong>A. N.</strong></p><p>Una creación <strong>DREAMHELL</strong>.</p><p class="small muted">Complemento de MindCore · Versión ' + (typeof NB !== 'undefined' && NB && NB.verName ? esc(NB.verName()) : '2.0.11') + '</p>') +
-    card(`<h2>Respaldo</h2><p class="small muted">Qué es Amire, cómo cuida tus datos y en qué fuentes se basa.</p><div class="list">${item('⚖️', 'Aviso legal y datos', 'Privacidad y marco legal', 'legal')}${item('📚', 'Fuentes y referencias', 'De dónde sale la información', 'fuentes')}</div>`);
+    card('<h2>Créditos</h2><p>Desarrollado por <strong>A. N.</strong></p><p>Una creación <strong>DREAMHELL</strong>.</p><p class="small muted">Complemento de MindCore · Versión ' + (typeof NB !== 'undefined' && NB && NB.verName ? esc(NB.verName()) : '2.0.11') + '</p>');
 }
 
-function legalView() {
-  const sec = (t, arr) => card(`<h2>${t}</h2>` + arr.map(p => `<p class="small">${esc(p)}</p>`).join(''));
-  return back('Aviso legal y datos') +
-    `<div class="alert small"><strong>Amire acompaña, no reemplaza.</strong> No diagnostica ni atiende urgencias. En una emergencia, llama al 123 o a la Línea 106.</div>` +
-    sec('Qué es y qué no es Amire', LEGAL.natur) +
-    sec('Privacidad y tratamiento de datos', LEGAL.datos) +
-    sec('Marco de referencia', LEGAL.marco) +
-    card(`<div class="row">${btn('Ver fuentes y referencias', 'fuentes', 'soft block')}</div>`) +
-    `<p class="small muted center">Última revisión del contenido: ${esc(LEGAL_REV)}. Amire · DREAMHELL Software.</p>`;
-}
-function fuentesView() {
-  return back('Fuentes y referencias') +
-    card(`<p class="small">${esc(FUENTES.nota)}</p>`) +
-    card(`<h2>Instituciones que informan el contenido</h2><p class="small muted">Toca una para ir a su fuente en el navegador.</p><div class="list" style="margin-top:6px">${FUENTES.inst.map(f => item('🏛️', f[0], f[1], f[2])).join('')}</div>`) +
-    card(`<h2>Fuentes de las líneas y rutas</h2><div class="list">${FUENTES.lineas.map(f => `<div class="item"><span class="ic">📞</span><span class="tx">${esc(f[0])}<small>${esc(f[1])}</small></span></div>`).join('')}</div>`) +
-    card(`<h2>Biblioteca oficial</h2><p class="small muted">Guías, libros y charlas, cada uno con su fuente original.</p><div class="row">${btn('Abrir la biblioteca', 'bib', 'soft')}</div>`);
-}
-function regionView() {
-  const opts = ['<option value="">Elige tu municipio…</option>'].concat(MUNIS.map(m => `<option${S.muni === m ? ' selected' : ''}>${esc(m)}</option>`)).join('');
-  let h = back('Rutas y líneas en ' + DEP_NAME) +
-    `<div class="alert"><strong>Líneas y lugares de tu municipio</strong><p class="small">Elige tu municipio en ${esc(DEP_NAME)} y verás a quién llamar y dónde acudir. Si hay peligro ahora, llama al 123.</p></div>` +
-    card(`<h2>📍 Tu municipio</h2><select class="muni-sel" id="muni">${opts}</select><div class="row">${btn('Ver líneas de mi municipio', 'muni', 'primary block')}</div>`) +
-    card(`<h2>📞 Líneas en todo ${esc(DEP_NAME)}</h2><p class="small muted">Funcionan en cualquier municipio del departamento.</p><div style="margin-top:6px">${DEP_LINES.map(l => btn('📞 ' + esc(l[1]), 'dial:' + l[0], 'danger block') + `<p class="small" style="margin:4px 4px 10px">${esc(l[0])} · ${esc(l[2])}</p>`).join('')}</div>`);
-  const m = S.muni;
-  if (m) {
-    const dir = MUNI_DIR[m] || [];
-    const busc = [['🏥', 'Hospital o E.S.E. de ' + m, 'web:E.S.E. hospital ' + m + ' Córdoba teléfono'],
-      ['👮', 'Estación de Policía de ' + m, 'web:Estación de Policía ' + m + ' Córdoba'],
-      ['⚖️', 'Fiscalía o URI más cercana', 'web:Fiscalía URI ' + m + ' Córdoba denunciar'],
-      ['🏛️', 'Comisaría de Familia de ' + m, 'web:Comisaría de Familia ' + m + ' Córdoba'],
-      ['🧠', 'Psicólogo en ' + m, 'web:psicólogo en ' + m + ' Córdoba']];
-    h += card(`<h2>🏥 En ${esc(m)}</h2>` +
-      (dir.length ? `<div class="list" style="margin-bottom:8px">${dir.map(d => item(d[2].indexOf('dial') === 0 ? '📞' : '🔎', d[0], d[1], d[2])).join('')}</div>` : '') +
-      `<p class="small muted">Se abren en una búsqueda del navegador. Amire no envía ningún dato tuyo.</p><div class="list" style="margin-top:6px">${busc.map(b => item(b[0], b[1], 'Buscar en la web', b[2])).join('')}</div>`);
-  } else {
-    h += card(`<p class="small muted">Elige tu municipio arriba para ver el hospital, la Policía, la Comisaría de Familia y psicólogos cerca de ti.</p>`);
-  }
-  return h + `<p class="small muted center">${esc(REGION_NOTE)}</p>` + proCard();
-}
-function rutaView() {
-  return back('¿Qué hago y a dónde voy?') +
-    `<div class="alert small"><strong>¿Hay peligro ahora o ideas de hacerte daño?</strong> No sigas los pasos: llama al <strong>123</strong> o a la <strong>Línea 106</strong>, o ve a urgencias.<div class="row">${btn('Líneas de ayuda', 'sos', 'danger')}</div></div>` +
-    card(`<h2>Pedir ayuda, paso a paso</h2><ol class="ruta">` +
-      `<li class="urge"><b>¿Es una urgencia?</b><span class="small">Ideas de hacerte daño, no poder cuidarte o peligro: llama al 123 o a la Línea 106, o ve a urgencias del hospital. No esperes cita.</span></li>` +
-      `<li data-n="1"><b>Pide cita por tu EPS</b><span class="small">Medicina general o pediatría, y pide remisión a psicología: está incluida en el plan de salud.</span></li>` +
-      `<li data-n="2"><b>¿Estudias? Usa el colegio o la universidad</b><span class="small">Orientación escolar y bienestar universitario atienden y remiten sin costo.</span></li>` +
-      `<li data-n="3"><b>¿Sin EPS o hay demora?</b><span class="small">Ve a la E.S.E. u hospital de tu municipio, o a un consultorio psicológico universitario (gratis o bajo costo). La Línea Psicosocial de Córdoba también orienta.</span></li>` +
-      `<li data-n="4"><b>Prepárate para la cita</b><span class="small">Lleva tu resumen de Amire (pestaña Evolución) y lo que quieres contar. Lo que cuentas es confidencial.</span></li>` +
-      `</ol><div class="row">${btn('📍 Líneas de mi municipio', 'region', 'primary')}${btn('🏥 Cómo encontrar profesional', 'pro', 'soft')}</div>`);
-}
-function ayudarView() {
-  return back('Ayudar a alguien') +
-    card(`<p>No necesitas ser profesional para ayudar. Muchas veces, escuchar y acompañar a buscar ayuda cambia una vida.</p><div class="list" style="margin-top:8px">${item('🔎', 'Señales de que alguien necesita ayuda', 'Qué mirar en la gente que quieres', 'read:senales')}${item('🫶', 'Cómo acercarme y qué decir', 'Escuchar, preguntar, acompañar', 'read:ayudar')}</div>`) +
-    card(`<h2>Según quién sea</h2><div class="list">${item('🧓', 'Una persona mayor', 'Ánimo bajo y soledad en la vejez', 'topic:mayores')}${item('👪', 'Mi hijo o hija', 'Guía para familias', 'tab:asis')}${item('🛡️', 'Alguien que vive violencia', 'Acompañar sin ponerte en riesgo', 'topic:v_testigo')}${item('🆘', 'Habla de hacerse daño', 'Qué hacer si menciona morir', 'read:autolesion')}</div>`) +
-    card(`<h2>Si es urgente</h2><p class="small muted">Si la persona está en peligro o habla de morir, no la dejes sola y busca ayuda ya.</p><div class="row">${btn('Líneas de ayuda', 'sos', 'danger')}${btn('Líneas de mi municipio', 'region', 'soft')}</div>`);
-}
 function ayudaView() {
   return back('Ayuda urgente') + `<div class="alert"><strong>¿Estás en peligro o pensando en hacerte daño?</strong><p class="small">Llama ahora. Hablar con una persona real es lo que más ayuda.</p><div style="margin-top:10px">${helpButtons()}</div></div>` +
     card(`<h2>💛 Mi caja de esperanza</h2><p class="small muted">${hopeHas() ? 'Tus razones para seguir y tu mensaje, para los momentos difíciles.' : 'Prepárala en un día tranquilo: razones para seguir y un mensaje de ti, para tu yo de los días difíciles.'}</p><div class="row">${btn(hopeHas() ? 'Abrir mi caja de esperanza' : 'Preparar mi caja de esperanza', 'esperanza', 'primary')}</div>`) +
-    card(`<h2>📍 Líneas de mi municipio</h2><p class="small muted">Elige tu municipio en ${esc(DEP_NAME)} y mira a quién llamar y dónde acudir.</p><div class="row">${btn('Ver líneas de mi municipio', 'region', 'primary')}</div>`) +
-    card(`<h2>🤝 Ayudar a alguien</h2><p class="small muted">Señales de alerta y cómo acompañar a quien lo necesita.</p><div class="grid2">${btn('Cómo ayudar', 'ayudar', 'soft')}${btn('¿A dónde voy?', 'ruta', 'soft')}</div>`) +
     card(`<h2>${hic('shield')}¿Vives o viviste violencia?</h2><p class="small muted">Líneas, plan de seguridad y dónde acudir.</p><div class="row">${btn('Apoyo en casos de violencia', 'vio', 'primary')}</div>`) +
     alertCard() +
     contactsCard(true) +
@@ -799,13 +792,11 @@ function settingsView() {
     ['privacidad', si('<path d="M12 3l7 3v5c0 4.2-3 7.3-7 8.8C8 17.3 5 14.2 5 10V6z"/><path d="M12 10.5v3"/>'), 'Privacidad y seguridad', 'PIN, copia de seguridad y borrar datos'],
     ...(tech ? [['licencia', si('<circle cx="8.5" cy="12" r="3.3"/><path d="M11.8 12H20m-3 0 2 2m-2-2 2-2"/>'), 'Edición Técnico', 'Estadísticas, demostración y compartir']] : []),
     ['guiahelp', si('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/>'), 'Guía y ayuda', 'Repasa la app paso a paso'],
-    ['about', si('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 7.6h.01"/>'), 'Acerca de Amire', 'El nombre, la meta y los créditos'],
-    ['legal', si('<path d="M12 3v18M5 7l7-3 7 3M5 7l-2 6a3 3 0 0 0 6 0zM19 7l2 6a3 3 0 0 1-6 0z"/>'), 'Aviso legal y datos', 'Qué es, privacidad y marco legal'],
-    ['fuentes', si('<path d="M5 4h11a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1zM5 4v16M9 8h5M9 11h5"/>'), 'Fuentes y referencias', 'De dónde sale la información']
+    ['about', si('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 7.6h.01"/>'), 'Acerca de Amire', 'El nombre, la meta y los créditos']
   ];
   return back('Ajustes y privacidad') +
     `<p class="small muted" style="margin:0 2px 10px">Toca una sección para abrirla.</p>` +
-    card(`<div class="list">${rows.map(r => item(r[1], r[2], r[3], (r[0] === 'about' || r[0] === 'legal' || r[0] === 'fuentes') ? r[0] : 'setsec:' + r[0])).join('')}</div>`) +
+    card(`<div class="list">${rows.map(r => item(r[1], r[2], r[3], r[0] === 'about' ? 'about' : 'setsec:' + r[0])).join('')}</div>`) +
     `<p class="small muted center">Amire 2.0${tech ? ' Técnico' : ''} · DREAMHELL</p>`;
 }
 function setsecView(v) {
@@ -989,7 +980,9 @@ function resumen() {
 // ---------- Acciones ----------
 const A = {
   back: () => window.amireBack(), close: () => closeModal(),
-  tab: t => go(t), vio: () => go(U.tab, { k: 'vio' }), sos: () => go(U.tab, { k: 'ayuda' }), region: () => go(U.tab, { k: 'region' }), ruta: () => go(U.tab, { k: 'ruta' }), ayudar: () => go(U.tab, { k: 'ayudar' }), muni: () => { S.muni = $('#muni') ? $('#muni').value : ''; save(); render(); }, legal: () => go(U.tab, { k: 'legal' }), fuentes: () => go(U.tab, { k: 'fuentes' }), settings: () => go(U.tab, { k: 'settings' }), pro: () => go(U.tab, { k: 'pro' }), sess: () => go(U.tab, { k: 'sess' }),
+  tab: t => go(t), vio: () => go(U.tab, { k: 'vio' }), sos: () => go(U.tab, { k: 'ayuda' }), settings: () => go(U.tab, { k: 'settings' }), pro: () => go(U.tab, { k: 'pro' }), sess: () => go(U.tab, { k: 'sess' }),
+  ptab: k => { PRACTAB = k; render(); },
+  atab: k => { ASISTAB = k; render(); },
   wprof: (p, el) => { W.p = p; document.querySelectorAll('[data-a^="wprof:"]').forEach(b => b.classList.toggle('on', b === el)); },
   wth: (x, el) => { W.th = !W.th; el.classList.toggle('on', W.th); },
   weasy: (x, el) => { W.easy = !W.easy; el.classList.toggle('on', W.easy); },
@@ -1066,7 +1059,7 @@ const A = {
   guide: id => go('apr', { k: 'guide', id }),
   read: id => go('apr', { k: 'read', id }),
   ex: arg => {
-    const p = arg.split(':'); closeModal();
+    const p = arg.split(':'); closeModal(); S.last = 'ex:' + arg; save();
     if (p[0] === 'resp') breathStart(p[1]); else if (STEPS[p[0]]) stepStart(p[0]);
     else if (p[0] === 'mind') scriptStart('mind', +p[1] || 3); else if (p[0] === 'script') scriptStart(p[1], +p[2] || 4);
     else if (p[0] === 'escribir') { D = { p: 0, text: '' }; go('prac', { k: 'diario' }); }
@@ -1095,6 +1088,7 @@ const A = {
   fondo: (id) => { S.fondo = id; save(); render(); },
   fsize: (n) => { S.fsize = +n; save(); render(); },
   contrast: () => { S.contrast = !S.contrast; save(); render(); },
+  tema: () => { S.tema = (S.tema === 'oscuro' ? 'claro' : 'oscuro'); save(); render(); },
   easy: () => { S.easy = !S.easy; save(); go('hoy'); },
   easyoff: () => { S.easy = false; save(); go('hoy'); },
   pin: d => { if (d === 'x') LOCK.buf = LOCK.buf.slice(0, -1); else if (LOCK.buf.length < 4) LOCK.buf += d; if (LOCK.buf.length === 4) pinDone(); else render(); },
@@ -1301,7 +1295,7 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'qsear
 })();
 (function petals() {
   let h = '';
-  for (let i = 0; i < 18; i++) { const s = 9 + Math.random() * 11; h += `<i class="p${i % 3}" style="left:${Math.random() * 100}%;width:${s}px;height:${s * .82}px;opacity:${.45 + Math.random() * .45};animation-duration:${11 + Math.random() * 12}s;animation-delay:${-Math.random() * 22}s"></i>`; }
+  for (let i = 0; i < 9; i++) { const s = 9 + Math.random() * 11; h += `<i class="p${i % 3}" style="left:${Math.random() * 100}%;width:${s}px;height:${s * .82}px;opacity:${.28 + Math.random() * .28};animation-duration:${11 + Math.random() * 12}s;animation-delay:${-Math.random() * 22}s"></i>`; }
   $('#petals').innerHTML = h;
 })();
 
@@ -1351,18 +1345,18 @@ function render() {
   root.classList.toggle('big', !!S.big); root.classList.toggle('nopetals', S.petals === false); root.classList.toggle('contrast', !!S.contrast);
   root.style.setProperty('--fs', [17, 20, 23][S.fsize || 0] + 'px');
   root.setAttribute('data-fondo', S.fondo || 'playa');
+  root.setAttribute('data-tema', S.tema || 'claro');
   root.classList.toggle('photobg', ['cascada', 'playa', 'estrellas', 'otono'].includes(S.fondo));
   const app = $('#app');
   if (LOCK.on) { app.innerHTML = lockPage(); return; }
   if (!S.ok) { app.innerHTML = welcome(); return; }
   let body;
   if (U.view) {
-    const v = U.view, views = { reg: regView, diario: diarioView, guide: () => guideView(v.id), read: () => readView(v.id), plan: () => planView(v.id), topic: () => topicView(v.id), pro: proView, sess: sessView, check: checkView, form: () => formView(v.id), ayuda: ayudaView, region: regionView, ruta: rutaView, ayudar: ayudarView, legal: legalView, fuentes: fuentesView, contactos: contactosView, about: aboutView, vio: vioView, metas: metasView, meta: () => metaView(v.id), bib: bibView, sueno: suenoView, espacio: espacioView, refugio: refugioView, emomapa: emomapaView, hiperfoco: hiperfocoView, personalizar: personalizeView, setsec: () => setsecView(v), espejo: espejoView, hope: hopeView, settings: settingsView, game: gameView, statsv: statsView };
+    const v = U.view, views = { reg: regView, diario: diarioView, guide: () => guideView(v.id), read: () => readView(v.id), plan: () => planView(v.id), topic: () => topicView(v.id), pro: proView, sess: sessView, check: checkView, form: () => formView(v.id), ayuda: ayudaView, contactos: contactosView, about: aboutView, vio: vioView, metas: metasView, meta: () => metaView(v.id), bib: bibView, sueno: suenoView, espacio: espacioView, refugio: refugioView, emomapa: emomapaView, hiperfoco: hiperfocoView, personalizar: personalizeView, setsec: () => setsecView(v), espejo: espejoView, hope: hopeView, settings: settingsView, game: gameView, statsv: statsView };
     body = (views[v.k] || hoyPage)();
   } else body = ({ hoy: hoyPage, evo: evoPage, asis: asisPage, prac: pracPage, apr: aprPage }[U.tab] || hoyPage)();
   const tabs = [['hoy', 'Hoy'], ['evo', 'Evolución'], ['asis', 'Apoyo'], ['prac', 'Practicar'], ['apr', 'Aprender']].map(t => [t[0], IC(t[0]), t[1]]);
-  const fab = (U.view && U.view.k === 'ayuda') ? '' : `<button class="fab-help" data-a="sos" aria-label="Necesito ayuda"><span>🆘</span>Necesito ayuda</button>`;
-  app.innerHTML = `<main>${GUIDE ? '<div class="gdim"></div>' : ''}${guideBar()}${body}</main>${fab}<nav>${tabs.map(t => `<button class="${U.tab === t[0] ? 'on' : ''}" data-a="tab:${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</nav>`;
+  app.innerHTML = `<main>${GUIDE ? '<div class="gdim"></div>' : ''}${guideBar()}${body}</main><nav>${tabs.map(t => `<button class="${U.tab === t[0] ? 'on' : ''}" data-a="tab:${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</nav>`;
   guideHighlight();
 }
 if (S.frases.on) syncPhrases();
@@ -1436,7 +1430,7 @@ Object.assign(A, {
     save(); closeModal(); go('hoy'); toast('Datos de ejemplo cargados');
   },
   democlear: () => { if (!LIC.tech) return; S.moods = []; S.journal = []; S.hope = { reasons: [], live: [], msg: '' }; save(); closeModal(); go('hoy'); toast('Datos de ejemplo vaciados'); },
-  shareapp: () => { const msg = 'Amire — app gratuita de apoyo emocional en salud mental. Descárgala gratis aquí:\nhttps://github.com/dreamhell33/amire/releases/latest'; if (NB && NB.share) NB.share(msg); else if (NB && NB.copy) { NB.copy(msg); toast('Enlace copiado'); } else toast('No disponible'); },
+  shareapp: () => { const msg = 'Amire — app gratuita de apoyo emocional en salud mental. Descárgala gratis aquí:\nhttps://github.com/draegis-sec/amire/releases/latest'; if (NB && NB.share) NB.share(msg); else if (NB && NB.copy) { NB.copy(msg); toast('Enlace copiado'); } else toast('No disponible'); },
   statscopy: () => { if (!STATS || typeof STATS !== 'object') return toast('Primero carga las estadísticas'); const and = STATS.android != null ? STATS.android : (STATS.total || 0), ios = STATS.ios || 0, tot = STATS.total != null ? STATS.total : (and + ios); const g7 = reachGrowth(7), g30 = reachGrowth(30); let t = 'Alcance de Amire — ' + tot + ' en total\n'; t += '· Android: ' + and + ' descargas\n· iOS: ' + ios + ' instalaciones\n'; t += '· Últimos 7 días: ' + (g7 ? '+' + g7.d : '—') + '\n· Últimos 30 días: ' + (g30 ? '+' + g30.d : '—') + '\n'; t += 'Android por versión:\n'; (STATS.items || []).forEach(it => { t += '  · ' + (it.name || it.v || 'Versión') + ': ' + it.n + (it.date ? ' (' + it.date + ')' : '') + '\n'; }); if (NB && NB.copy) { NB.copy(t); toast('Resumen copiado'); } else if (NB && NB.share) NB.share(t); else toast('No disponible'); },
   doupd: () => { const u = window.__amireUpd; if (u && NB && NB.doUpdate) NB.doUpdate(u.url || '', u.sha256 || ''); },
   updlater: () => { window.__amireUpd = null; render(); },
