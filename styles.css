@@ -235,7 +235,7 @@ span.chip{display:inline-flex;align-items:center;font-weight:700}span.chip small
 .fest{padding:0;overflow:hidden}.fest svg{display:block;width:100%;height:auto}.fest .in{padding:14px 22px 20px}.fest h2{margin:0 0 6px}
 .cheer{border-color:var(--rose)}
 .row2{display:flex;gap:10px;margin-top:6px}.row2 select{flex:1;min-width:0}
-.row2 select{font:inherit;color:var(--ink);background:#10232c;border:1px solid var(--line);border-radius:16px;padding:14px}.row2 option{background:#10232c;color:#fff}
+.row2 select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.row2 option{background:var(--card);color:var(--ink)}
 
 .contact{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}.contact:last-child{border-bottom:0}.contact .ic{font-size:26px}.contact .tx{flex:1;min-width:0}.contact .tx b{display:block}.contact .tx small{display:block;opacity:.75;overflow-wrap:anywhere}.cbtns{display:flex;gap:8px;align-items:center}.cb{width:48px;height:48px;border-radius:50%;border:0;font-size:22px;display:grid;place-items:center;cursor:pointer}.cb.call{background:#1f8f8c;color:#fff}.cb.wa{background:#25d366;color:#fff}
 
@@ -261,8 +261,8 @@ html[data-fondo="otono"]{--bgimg:radial-gradient(96% 60% at 80% 8%,rgba(206,116,
 /* ===== TEMA claro / oscuro: superficies sólidas, alto contraste (reemplaza el “cristal”) ===== */
 /* Se escriben DESPUÉS de los fondos para ganar en cascada: el tema fija colores; el fondo solo la portada. */
 html[data-tema] body:before,html[data-tema] body:after{display:none!important}
-html[data-tema="claro"]{--ink:#15303a;--muted:#4a646d;--card:#fff;--bg:#eef3f5;--line:#d8e2e6;--soft:#e8f0f2;--deep:#0e6476;--btn:#0f7285;--warn-bg:#fdeef1;--warn-ink:#8c2848;--glass:#fff;--sky:#f4f8f9;--shadow:0 2px 10px rgba(6,40,50,.08);--grad:linear-gradient(135deg,#0f7285,#1f9aa0)}
-html[data-tema="oscuro"]{--ink:#eef7f8;--muted:#a9c3ca;--card:#172934;--bg:#0e1b26;--line:#2c4753;--soft:#15242e;--deep:#8fded6;--btn:#2ab0c4;--warn-bg:#3a1c2a;--warn-ink:#ffc9d8;--glass:#172934;--sky:#122029;--shadow:0 2px 12px rgba(0,0,0,.34);--grad:linear-gradient(135deg,#1a94a8,#2fbfb0)}
+html[data-tema="claro"]{--ink:#15303a;--muted:#4a646d;--card:#fff;--bg:#eef3f5;--line:#d8e2e6;--soft:#e8f0f2;--deep:#0e6476;--btn:#0f7285;--warn-bg:#fdeef1;--warn-ink:#8c2848;--glass:#fff;--sky:#f4f8f9;--shadow:0 2px 10px rgba(6,40,50,.08);--grad:linear-gradient(135deg,#0f7285,#1f9aa0);color-scheme:light}
+html[data-tema="oscuro"]{--ink:#eef7f8;--muted:#a9c3ca;--card:#172934;--bg:#0e1b26;--line:#2c4753;--soft:#15242e;--deep:#8fded6;--btn:#2ab0c4;--warn-bg:#3a1c2a;--warn-ink:#ffc9d8;--glass:#172934;--sky:#122029;--shadow:0 2px 12px rgba(0,0,0,.34);--grad:linear-gradient(135deg,#1a94a8,#2fbfb0);color-scheme:dark}
 html[data-tema="oscuro"] .card,html[data-tema="oscuro"] nav,html[data-tema="oscuro"] .btn,html[data-tema="oscuro"] .chip,html[data-tema="oscuro"] .item,html[data-tema="oscuro"] .tile,html[data-tema="oscuro"] .rb,html[data-tema="oscuro"] .act i,html[data-tema="oscuro"] .muni-sel{border-color:var(--line)}
 /* Fondo = SOLO portada de la cabecera, con velo oscuro para que el texto blanco siempre se lea. */
 .hero{background:linear-gradient(170deg,rgba(7,42,53,.30),rgba(7,42,53,.58)),var(--herobg,linear-gradient(168deg,#0a566c 0%,#14889a 38%,#5dbdb4 60%,#f3a98c 84%,#f8bccb 100%)) !important;background-size:cover !important;background-position:center !important}
