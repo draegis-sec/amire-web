@@ -333,3 +333,12 @@ html.no-flexgap .emo>*+*{margin-left:12px}
 .subtabs .chip{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;justify-content:center;padding:9px 4px;font-size:.82rem;font-weight:600}
 @keyframes viewin{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#app main{animation:none!important}}
+/* El saludo reserva espacio para los botones redondos (tema/ajustes/buscar/SOS), para que el nombre no quede debajo de ellos */
+.hero h1{padding-right:190px}
+/* Accesibilidad: foco visible con teclado y toque sin retardo */
+button,a,select,[tabindex]{touch-action:manipulation}
+button:focus-visible,a:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--btn);outline-offset:2px;border-radius:12px}
+.hbtns button:focus-visible,nav button:focus-visible{outline-color:#fff}
+html{color-scheme:light dark}
+.sheet{overscroll-behavior:contain}
+.hero h1,.card h2,.sheet h2{text-wrap:balance}

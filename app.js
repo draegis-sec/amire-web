@@ -18,6 +18,7 @@ const DEF = { ok: false, name: '', bday: '', profile: 'a', therapy: false, city:
   sess: { next: '', topics: [], tasks: [] }, checks: [], goals: [], daily: {}, acts: [], sleep: [], mirror: { say: [], rem: [] }, hope: { reasons: [], live: [], msg: '' }, frases: { on: false, h: 3, mine: false }, clients: [], quick: null, guided: false };
 let S = loadState();
 let U = { tab: 'hoy', view: null };
+let NAVIGATING = false; // true mientras go() navega: render() no conserva el scroll (lo fija go); en re-pintados en sitio sí lo conserva.
 let D = null, G = null, ST = null, T = [], AU = null, GUIDE = null;
 let W = { p: 'a', th: false }, Q = { text: '', res: null }, ALERT = { loc: '' };
 let LOCK = { on: !!(NB && NB.hasPin()), mode: 'unlock', buf: '', first: '', fails: 0, until: 0 };
@@ -37,6 +38,7 @@ function go(tab, view) {
   const prev = U;
   SCROLLMEM[uKey(prev)] = window.scrollY;
   U = { tab, view: view || null };
+  NAVIGATING = true;
   render();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const mn = $('#app main'); if (mn) mn.style.animation = 'viewin .22s ease'; }
   const returning = !view && prev.view && prev.tab === tab && SCROLLMEM[uKey(U)] != null;
@@ -1348,8 +1350,9 @@ function render() {
   root.setAttribute('data-tema', S.tema || 'claro');
   root.classList.toggle('photobg', ['cascada', 'playa', 'estrellas', 'otono'].includes(S.fondo));
   const app = $('#app');
-  if (LOCK.on) { app.innerHTML = lockPage(); return; }
-  if (!S.ok) { app.innerHTML = welcome(); return; }
+  const keepY = window.scrollY; // conservar el scroll en re-pintados en sitio (no al navegar)
+  if (LOCK.on) { app.innerHTML = lockPage(); NAVIGATING = false; return; }
+  if (!S.ok) { app.innerHTML = welcome(); NAVIGATING = false; return; }
   let body;
   if (U.view) {
     const v = U.view, views = { reg: regView, diario: diarioView, guide: () => guideView(v.id), read: () => readView(v.id), plan: () => planView(v.id), topic: () => topicView(v.id), pro: proView, sess: sessView, check: checkView, form: () => formView(v.id), ayuda: ayudaView, contactos: contactosView, about: aboutView, vio: vioView, metas: metasView, meta: () => metaView(v.id), bib: bibView, sueno: suenoView, espacio: espacioView, refugio: refugioView, emomapa: emomapaView, hiperfoco: hiperfocoView, personalizar: personalizeView, setsec: () => setsecView(v), espejo: espejoView, hope: hopeView, settings: settingsView, game: gameView, statsv: statsView };
@@ -1358,6 +1361,8 @@ function render() {
   const tabs = [['hoy', 'Hoy'], ['evo', 'Evolución'], ['asis', 'Apoyo'], ['prac', 'Practicar'], ['apr', 'Aprender']].map(t => [t[0], IC(t[0]), t[1]]);
   app.innerHTML = `<main>${GUIDE ? '<div class="gdim"></div>' : ''}${guideBar()}${body}</main><nav>${tabs.map(t => `<button class="${U.tab === t[0] ? 'on' : ''}" data-a="tab:${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</nav>`;
   guideHighlight();
+  if (!NAVIGATING) window.scrollTo(0, keepY);
+  NAVIGATING = false;
 }
 if (S.frases.on) syncPhrases();
 // WebView viejo sin «gap» en flexbox: lo detectamos y activamos los márgenes de respaldo (styles.css).
